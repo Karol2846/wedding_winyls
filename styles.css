@@ -45,8 +45,10 @@ h1 {
 
 p {
     color: #666;
-    font-size: 0.95rem;
+    /*font-size: 0.95rem;*/
+    font-size: 1.2rem;
     line-height: 1.4;
+    font-weight: bold;
 }
 
 #search {

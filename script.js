@@ -54,7 +54,7 @@ function render() {
             li.innerHTML = `
             <span class="title"><strong>${r.autor}</strong> – ${r.album}</span>
             <button ${r.kupiono ? 'disabled' : ''} onclick="claimRecord(${r.id})">
-              ${r.kupiono ? 'Kupione' : 'Kupuję'}
+              ${r.kupiono ? 'Wybrano' : 'Wybieram'}
             </button>
           `;
             list.appendChild(li);
