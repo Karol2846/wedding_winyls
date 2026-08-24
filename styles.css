@@ -87,3 +87,19 @@ button:disabled {
     background: #ccc;
     cursor: not-allowed;
 }
+
+@media (min-width: 800px) {
+    /* większe elementy listy i przyciski na desktopie */
+    .item {
+        padding: 18px 22px;
+    }
+
+    .title {
+        font-size: 1.15rem;
+    }
+
+    button {
+        padding: 10px 16px;
+        font-size: 1rem;
+    }
+}
