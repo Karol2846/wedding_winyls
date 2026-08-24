@@ -1,7 +1,7 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbyunZOLnK80qFCQB6qB2Q60Z0q4jCa8BUYAhrazYWn0I5WPpJYFAC1WYF0dyGSv8TY9dQ/exec";
 let records = [];
 const CACHE_KEY = 'vinyl_records_cache';
-const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
+const CACHE_TTL = 30 * 1000; // 30 seconds
 
 async function loadRecords() {
     const list = document.getElementById('vinyl-list');
