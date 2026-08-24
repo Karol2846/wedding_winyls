@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nasza Kolekcja Winyli 🎶</title>
+    <style>
+        :root { --bg: #faf7f2; --card: #ffffff; --text: #2d2d2d; --accent: #8b5e3c; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 20px; margin: 0; }
+        .container { max-width: 580px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 25px; }
+        h1 { font-size: 1.6rem; margin-bottom: 8px; }
+        p { color: #666; font-size: 0.95rem; line-height: 1.4; }
+        #search { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px; font-size: 1rem; }
+        .list { list-style: none; padding: 0; margin: 0; }
+        .item { background: var(--card); padding: 14px 18px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .item.claimed { opacity: 0.5; }
+        .item.claimed .title { text-decoration: line-through; }
+        .title { font-size: 1rem; }
+        button { background: var(--accent); color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Nasza Kolekcja Winyli 🎶</h1>
+        <p>Zamiast alkoholu, będziemy wdzięczni za dobrą muzykę!<br>Zarezerwuj płytę, aby nikt nie wybrał dubla.</p>
+    </header>
+
+    <input type="text" id="search" placeholder="Szukaj artysty lub albumu..." oninput="filterItems()">
+    <ul class="list" id="vinyl-list">Ładowanie płyt...</ul>
+</div>
+
+<script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyunZOLnK80qFCQB6qB2Q60Z0q4jCa8BUYAhrazYWn0I5WPpJYFAC1WYF0dyGSv8TY9dQ/exec";
+    let records = [];
+
+    async function loadRecords() {
+        const res = await fetch(API_URL);
+        records = await res.json();
+        render();
+    }
+
+    function render() {
+        const query = document.getElementById('search').value.toLowerCase();
+        const list = document.getElementById('vinyl-list');
+        list.innerHTML = '';
+
+        records
+            .filter(r => (r.autor + " " + r.album).toLowerCase().includes(query))
+            .forEach(r => {
+                const li = document.createElement('li');
+                li.className = `item ${r.kupiono ? 'claimed' : ''}`;
+                li.innerHTML = `
+            <span class="title"><strong>${r.autor}</strong> – ${r.album}</span>
+            <button ${r.kupiono ? 'disabled' : ''} onclick="claimRecord(${r.id})">
+              ${r.kupiono ? 'Kupione' : 'Kupuję'}
+            </button>
+          `;
+                list.appendChild(li);
+            });
+    }
+
+    async function claimRecord(rowId) {
+        if (!confirm("Czy na pewno chcesz zarezerwować tę płytę?")) return;
+
+        const item = records.find(r => r.id === rowId);
+        if (item) item.kupiono = true;
+        render();
+
+        await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ rowId })
+        });
+    }
+
+    function filterItems() { render(); }
+    loadRecords();
+</script>
+</body>
+</html>
