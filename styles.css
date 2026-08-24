@@ -7,15 +7,30 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
+    background-color: var(--bg);
     color: var(--text);
     padding: 20px;
     margin: 0;
 }
 
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url('images/background_brown.jpeg');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    filter: blur(5px);
+    z-index: 0;
+    pointer-events: none;
+}
+
 .container {
     max-width: 780px;
     margin: 0 auto;
+    position: relative;
+    z-index: 1;
 }
 
 header {
