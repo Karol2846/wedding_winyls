@@ -55,6 +55,52 @@ p {
     font-weight: bold;
 }
 
+.how-to {
+    background: var(--card);
+    padding: 17px 22px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.how-to h2 {
+    font-size: 1.1rem;
+    margin: 0 0 12px;
+}
+
+.how-to ol {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+}
+
+.how-to li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.how-to .step {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.how-to small {
+    color: #666;
+    font-size: 0.85rem;
+}
+
 #search {
     width: 100%;
     box-sizing: border-box;
