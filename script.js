@@ -177,6 +177,25 @@ async function unclaimRecord(rowId) {
     }
 }
 
+const HOW_TO_HIDDEN_KEY = 'vinyl_how_to_hidden';
+
+function hideHowTo() {
+    document.getElementById('how-to').classList.add('hidden');
+    try {
+        localStorage.setItem(HOW_TO_HIDDEN_KEY, '1');
+    } catch (e) {
+        console.warn('How-to state write failed', e);
+    }
+}
+
+try {
+    if (localStorage.getItem(HOW_TO_HIDDEN_KEY)) {
+        document.getElementById('how-to').classList.add('hidden');
+    }
+} catch (e) {
+    // ignore - instructions stay visible
+}
+
 function filterItems() { render(); }
 loadRecords();
 // hide expired "Cofnij" buttons

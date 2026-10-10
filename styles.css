@@ -56,11 +56,31 @@ p {
 }
 
 .how-to {
+    position: relative;
     background: var(--card);
     padding: 17px 22px;
     border-radius: 10px;
     margin-bottom: 25px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.how-to.hidden {
+    display: none;
+}
+
+.how-to .how-to-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: none;
+    color: #999;
+    padding: 4px 10px;
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.how-to .how-to-close:hover {
+    color: var(--text);
 }
 
 .how-to h2 {
