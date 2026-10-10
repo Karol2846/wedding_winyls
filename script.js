@@ -39,6 +39,9 @@ function updateCache() {
     }
 }
 
+// rows whose unclaim is still being sent - can't be claimed again until it finishes
+const pendingUnclaims = new Set();
+
 let toastTimer;
 function showToast(message) {
     const toast = document.getElementById('toast');
@@ -98,6 +101,8 @@ function render() {
                 button = `<button class="undo" onclick="unclaimRecord(${r.id})">Cofnij</button>`;
             } else if (r.kupiono) {
                 button = `<button disabled>Wybrano</button>`;
+            } else if (pendingUnclaims.has(r.id)) {
+                button = `<button disabled>Wybieram</button>`;
             } else {
                 button = `<button onclick="claimRecord(${r.id})">Wybieram</button>`;
             }
@@ -141,6 +146,16 @@ async function unclaimRecord(rowId) {
         return;
     }
 
+    // optimistic update - rolled back if the server rejects it
+    const item = records.find(r => r.id === rowId);
+    if (item) item.kupiono = false;
+    delete claims[rowId];
+    setMyClaims(claims);
+    pendingUnclaims.add(rowId);
+    updateCache();
+    render();
+    showToast('Wybór cofnięty');
+
     try {
         const res = await fetch(API_URL, {
             method: "POST",
@@ -150,17 +165,16 @@ async function unclaimRecord(rowId) {
         if (!result.ok) throw new Error(result.error || 'Unclaim rejected');
     } catch (e) {
         console.error('Unclaim POST failed', e);
-        alert('Nie udało się cofnąć wyboru. Spróbuj ponownie.');
-        return;
+        if (item) item.kupiono = true;
+        const current = getMyClaims();
+        current[rowId] = claim;
+        setMyClaims(current);
+        updateCache();
+        showToast('Nie udało się cofnąć wyboru. Spróbuj ponownie.');
+    } finally {
+        pendingUnclaims.delete(rowId);
+        render();
     }
-
-    const item = records.find(r => r.id === rowId);
-    if (item) item.kupiono = false;
-    delete claims[rowId];
-    setMyClaims(claims);
-    updateCache();
-    render();
-    showToast('Wybór cofnięty');
 }
 
 function filterItems() { render(); }
