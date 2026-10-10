@@ -39,6 +39,15 @@ function updateCache() {
     }
 }
 
+let toastTimer;
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
 async function loadRecords() {
     const list = document.getElementById('vinyl-list');
     // show loading state
@@ -110,6 +119,7 @@ async function claimRecord(rowId) {
     setMyClaims(claims);
 
     render();
+    showToast('Dzięki! Płyta zarezerwowana 🎶');
     // update cache immediately so UI stays consistent
     updateCache();
 
@@ -150,6 +160,7 @@ async function unclaimRecord(rowId) {
     setMyClaims(claims);
     updateCache();
     render();
+    showToast('Wybór cofnięty');
 }
 
 function filterItems() { render(); }
