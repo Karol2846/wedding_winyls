@@ -1,7 +1,43 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbyunZOLnK80qFCQB6qB2Q60Z0q4jCa8BUYAhrazYWn0I5WPpJYFAC1WYF0dyGSv8TY9dQ/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxeNyYAqWNGZSM8HYqKSj_OOoAwL1n2lHKlvHG5XAObATmg5PtPxcXxEiQQ4gbTURs6zA/exec";
 let records = [];
 const CACHE_KEY = 'vinyl_records_cache';
 const CACHE_TTL = 30 * 1000; // 30 seconds
+const MY_CLAIMS_KEY = 'vinyl_my_claims';
+const UNDO_WINDOW = 10 * 60 * 1000; // 10 minutes
+
+function getMyClaims() {
+    try {
+        return JSON.parse(localStorage.getItem(MY_CLAIMS_KEY)) || {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function setMyClaims(claims) {
+    try {
+        localStorage.setItem(MY_CLAIMS_KEY, JSON.stringify(claims));
+    } catch (e) {
+        console.warn('My claims write failed', e);
+    }
+}
+
+function canUndo(rowId) {
+    const claim = getMyClaims()[rowId];
+    return claim && Date.now() - claim.claimedAt < UNDO_WINDOW;
+}
+
+function generateToken() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+function updateCache() {
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), records }));
+    } catch (e) {
+        console.warn('Cache update failed', e);
+    }
+}
 
 async function loadRecords() {
     const list = document.getElementById('vinyl-list');
@@ -30,11 +66,7 @@ async function loadRecords() {
         records = await res.json();
         render();
         // save to cache
-        try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), records }));
-        } catch (e) {
-            console.warn('Cache write failed', e);
-        }
+        updateCache();
     } catch (e) {
         console.error('Fetch failed', e);
         list.textContent = 'Błąd ładowania. Spróbuj odświeżyć stronę.';
@@ -50,12 +82,19 @@ function render() {
         .filter(r => (r.autor + " " + r.album).toLowerCase().includes(query))
         .forEach(r => {
             const li = document.createElement('li');
-            li.className = `item ${r.kupiono ? 'claimed' : ''}`;
+            const undoable = r.kupiono && canUndo(r.id);
+            li.className = `item ${r.kupiono ? 'claimed' : ''} ${undoable ? 'mine' : ''}`;
+            let button;
+            if (undoable) {
+                button = `<button class="undo" onclick="unclaimRecord(${r.id})">Cofnij</button>`;
+            } else if (r.kupiono) {
+                button = `<button disabled>Wybrano</button>`;
+            } else {
+                button = `<button onclick="claimRecord(${r.id})">Wybieram</button>`;
+            }
             li.innerHTML = `
             <span class="title"><strong>${r.autor}</strong> – ${r.album}</span>
-            <button ${r.kupiono ? 'disabled' : ''} onclick="claimRecord(${r.id})">
-              ${r.kupiono ? 'Wybrano' : 'Wybieram'}
-            </button>
+            ${button}
           `;
             list.appendChild(li);
         });
@@ -64,30 +103,56 @@ function render() {
 async function claimRecord(rowId) {
     const item = records.find(r => r.id === rowId);
     if (item) item.kupiono = true;
-    render();
 
+    const token = generateToken();
+    const claims = getMyClaims();
+    claims[rowId] = { token, claimedAt: Date.now() };
+    setMyClaims(claims);
+
+    render();
     // update cache immediately so UI stays consistent
-    try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            parsed.records = records;
-            parsed.timestamp = Date.now();
-            localStorage.setItem(CACHE_KEY, JSON.stringify(parsed));
-        }
-    } catch (e) {
-        console.warn('Cache update failed', e);
-    }
+    updateCache();
 
     try {
         await fetch(API_URL, {
             method: "POST",
-            body: JSON.stringify({ rowId })
+            body: JSON.stringify({ rowId, action: "claim", token })
         });
     } catch (e) {
         console.error('Claim POST failed', e);
     }
 }
 
+async function unclaimRecord(rowId) {
+    const claims = getMyClaims();
+    const claim = claims[rowId];
+    if (!claim || !canUndo(rowId)) {
+        render();
+        return;
+    }
+
+    try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            body: JSON.stringify({ rowId, action: "unclaim", token: claim.token })
+        });
+        const result = await res.json();
+        if (!result.ok) throw new Error(result.error || 'Unclaim rejected');
+    } catch (e) {
+        console.error('Unclaim POST failed', e);
+        alert('Nie udało się cofnąć wyboru. Spróbuj ponownie.');
+        return;
+    }
+
+    const item = records.find(r => r.id === rowId);
+    if (item) item.kupiono = false;
+    delete claims[rowId];
+    setMyClaims(claims);
+    updateCache();
+    render();
+}
+
 function filterItems() { render(); }
 loadRecords();
+// hide expired "Cofnij" buttons
+setInterval(() => { if (records.length) render(); }, 30 * 1000);

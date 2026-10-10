@@ -105,6 +105,14 @@ button {
     font-size: 0.95rem;
 }
 
+.item.claimed.mine {
+    opacity: 0.85;
+}
+
+button.undo {
+    background: #888;
+}
+
 button:disabled {
     background: #ccc;
     cursor: not-allowed;
