@@ -75,7 +75,13 @@
         <p class="note">Pomyłka? Przez 10 minut możesz kliknąć „Cofnij”.</p>
     </section>
 
-    <input type="text" id="search" placeholder="Szukaj artysty lub albumu..." aria-label="Szukaj artysty lub albumu" oninput="filterItems()">
+    <label class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="10" cy="10" r="7"/>
+            <path d="M15.2 15.2 L 21 21"/>
+        </svg>
+        <input type="text" id="search" placeholder="Szukaj artysty lub albumu..." aria-label="Szukaj artysty lub albumu" oninput="filterItems()">
+    </label>
     <ul class="list" id="vinyl-list">Ładowanie płyt...</ul>
 </main>
 
