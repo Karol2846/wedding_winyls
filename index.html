@@ -3,32 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nasza Kolekcja Winyli 🎶</title>
+    <title>Hanna & Karol · Kolekcja winyli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Pinyon+Script&family=Jost:wght@300;400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="container">
+<main class="page">
     <header>
-        <h1>Nasza Kolekcja Winyli 🎶</h1>
-        <p>Jeśli chcesz zrobić nam prezent, zamiast alkoholu,
-            <br> będziemy wdzięczni za dobrą muzykę!
-            <br> Pomóż nam stworzyć naszą kolekcję płyt winylowych :)</p>
+        <svg class="ornament" viewBox="0 0 260 120" aria-hidden="true" fill="currentColor">
+  <defs>
+    <g id="orn-half">
+      <!-- boczny płatek tulipana -->
+      <path d="M130 80 C 112 74, 102 58, 104 40 C 114 52, 122 64, 130 80 Z"/>
+      <!-- liść przy łodydze -->
+      <path d="M130 104 C 112 102, 94 92, 86 76 C 104 80, 118 90, 130 100 Z"/>
+      <!-- gałązka do bocznego kwiatka -->
+      <path d="M128 108 C 104 110, 82 100, 72 78" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <!-- boczny kwiatek: 8 płatków + środek -->
+      <g transform="translate(68 66)">
+        <ellipse rx="3.2" ry="8" transform="rotate(0) translate(0 -9)"/>
+        <ellipse rx="3.2" ry="8" transform="rotate(45) translate(0 -9)"/>
+        <ellipse rx="3.2" ry="8" transform="rotate(90) translate(0 -9)"/>
+        <ellipse rx="3.2" ry="8" transform="rotate(135) translate(0 -9)"/>
+        <ellipse rx="3.2" ry="8" transform="rotate(180) translate(0 -9)"/>
+        <ellipse rx="3.2" ry="8" transform="rotate(225) translate(0 -9)"/>
+        <ellipse rx="3.2" ry="8" transform="rotate(270) translate(0 -9)"/>
+        <ellipse rx="3.2" ry="8" transform="rotate(315) translate(0 -9)"/>
+        <circle r="5" fill="var(--bg, #f6f0e8)"/>
+        <circle r="2.6"/>
+      </g>
+      <!-- małe listki na gałązce -->
+      <path d="M96 104 C 92 96, 84 94, 78 96 C 82 102, 90 105, 96 104 Z"/>
+      <path d="M84 30 C 80 40, 82 48, 88 52 C 92 44, 90 36, 84 30 Z"/>
+      <!-- kropki -->
+      <circle cx="46" cy="72" r="2.4"/>
+      <circle cx="38" cy="86" r="1.8"/>
+      <circle cx="98" cy="24" r="2"/>
+      <!-- linia z rombem -->
+      <path d="M4 110 H 104" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M4 106 L 8 110 L 4 114 L 0 110 Z"/>
+    </g>
+    <g id="orn-full">
+  <use href="#orn-half"/>
+  <use href="#orn-half" transform="translate(260 0) scale(-1 1)"/>
+  <!-- środek: tulipan + łodyga -->
+  <path d="M130 14 C 118 30, 114 52, 122 68 L 130 80 L 138 68 C 146 52, 142 30, 130 14 Z"/>
+  <path d="M130 80 V 112" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="130" cy="116" r="2.6"/>
+  </g>
+  </defs>
+  <use href="#orn-full"/>
+</svg>
+        <p class="eyebrow">Hanna & Karol</p>
+        <h1>Nasza kolekcja winyli</h1>
+        <p class="lead">
+            Jeśli chcesz zrobić nam prezent, zamiast alkoholu będziemy wdzięczni za dobrą muzykę!
+            Pomóż nam stworzyć naszą kolekcję płyt winylowych :)
+        </p>
     </header>
 
     <section class="how-to" id="how-to">
         <button class="how-to-close" onclick="hideHowTo()" aria-label="Zamknij instrukcję">×</button>
         <h2>Jak to działa?</h2>
         <ol>
-            <li><span class="step">1</span>Znajdź płytę – wpisz wykonawcę lub album w wyszukiwarkę.</li>
-            <li><span class="step">2</span>Kliknij „Wybieram” – płyta zniknie z puli dla innych gości.</li>
-            <li><span class="step">3</span>Kup ją i przynieś na wesele 🎁</li>
+            <li><span class="step">1</span>Znajdź płytę na liście</li>
+            <li><span class="step">2</span>Kliknij „Wybieram”</li>
+            <li><span class="step">3</span>Kup ją i przynieś na wesele</li>
         </ol>
-        <small>Pomyłka? Przez 10 minut możesz kliknąć „Cofnij”.</small>
+        <p class="note">Pomyłka? Przez 10 minut możesz kliknąć „Cofnij”.</p>
     </section>
 
-    <input type="text" id="search" placeholder="Szukaj artysty lub albumu..." oninput="filterItems()">
+    <input type="text" id="search" placeholder="Szukaj artysty lub albumu..." aria-label="Szukaj artysty lub albumu" oninput="filterItems()">
     <ul class="list" id="vinyl-list">Ładowanie płyt...</ul>
-</div>
+</main>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
