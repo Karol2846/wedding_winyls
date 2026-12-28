@@ -44,6 +44,8 @@ function updateCache() {
 
 // rows whose unclaim is still being sent - can't be claimed again until it finishes
 const pendingUnclaims = new Set();
+// rows whose claim is waiting for the server's confirmation
+const pendingClaims = new Set();
 
 let toastTimer;
 function showToast(message) {
@@ -125,6 +127,8 @@ function render() {
             let button;
             if (!isLive) {
                 button = `<button disabled>Sprawdzam…</button>`;
+            } else if (pendingClaims.has(r.id)) {
+                button = `<button disabled>Zapisuję…</button>`;
             } else if (undoable) {
                 button = `<button class="undo" onclick="unclaimRecord(${r.id})">Cofnij</button>`;
             } else if (r.kupiono) {
@@ -144,25 +148,68 @@ function render() {
 
 async function claimRecord(rowId) {
     const item = records.find(r => r.id === rowId);
-    if (item) item.kupiono = true;
+    if (!item || item.kupiono || pendingClaims.has(rowId)) return;
 
     const token = generateToken();
     const claims = getMyClaims();
     claims[rowId] = { token, claimedAt: Date.now() };
     setMyClaims(claims);
 
-    render();
-    showToast('Dzięki! Płyta zarezerwowana 🎶');
-    // update cache immediately so UI stays consistent
+    item.kupiono = true;
+    pendingClaims.add(rowId);
     updateCache();
+    render();
 
+    let message;
     try {
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
             method: "POST",
             body: JSON.stringify({ rowId, action: "claim", token })
         });
+        const result = await res.json();
+        if (result.ok) {
+            message = 'Dzięki! Płyta zarezerwowana 🎶';
+        } else {
+            console.warn('Claim rejected', result.error);
+            forgetClaim(rowId);
+            const taken = result.error === 'Już wybrane';
+            item.kupiono = taken;
+            message = taken
+                ? 'Ktoś był szybszy – ta płyta jest już wybrana. Wybierz inną.'
+                : 'Nie udało się zapisać wyboru. Spróbuj ponownie.';
+        }
     } catch (e) {
+        // no readable answer - the claim may or may not have been saved, so ask the sheet
         console.error('Claim POST failed', e);
+        item.kupiono = await isClaimedInSheet(rowId);
+        if (item.kupiono) {
+            message = 'Dzięki! Płyta zarezerwowana 🎶';
+        } else {
+            forgetClaim(rowId);
+            message = 'Nie udało się zapisać wyboru. Odśwież stronę i spróbuj ponownie.';
+        }
+    }
+
+    pendingClaims.delete(rowId);
+    updateCache();
+    render();
+    showToast(message);
+}
+
+function forgetClaim(rowId) {
+    const claims = getMyClaims();
+    delete claims[rowId];
+    setMyClaims(claims);
+}
+
+async function isClaimedInSheet(rowId) {
+    try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        return data.some(r => r.id === rowId && r.kupiono);
+    } catch (e) {
+        console.error('Claim check failed', e);
+        return false;
     }
 }
 
