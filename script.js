@@ -1,5 +1,8 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbxeNyYAqWNGZSM8HYqKSj_OOoAwL1n2lHKlvHG5XAObATmg5PtPxcXxEiQQ4gbTURs6zA/exec";
+const SNAPSHOT_URL = 'records.json';
 let records = [];
+// false while showing records.json - its ids and statuses may be outdated, so claiming is blocked
+let isLive = false;
 const CACHE_KEY = 'vinyl_records_cache';
 const CACHE_TTL = 30 * 1000; // 30 seconds
 const MY_CLAIMS_KEY = 'vinyl_my_claims';
@@ -63,6 +66,7 @@ async function loadRecords() {
             const parsed = JSON.parse(raw);
             if (Date.now() - parsed.timestamp < CACHE_TTL) {
                 records = parsed.records;
+                isLive = true;
                 render();
                 return; // cached and fresh
             }
@@ -72,16 +76,38 @@ async function loadRecords() {
         console.warn('Cache read failed', e);
     }
 
-    // fetch from network
+    // show the bundled copy while waiting for the (slow) sheet
+    showSnapshot();
+
+    // fetch from network - always fully replaces the snapshot
     try {
         const res = await fetch(API_URL);
-        records = await res.json();
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('Unexpected API response');
+        records = data;
+        isLive = true;
         render();
         // save to cache
         updateCache();
     } catch (e) {
         console.error('Fetch failed', e);
+        records = [];
+        isLive = true; // a late snapshot must not hide the error
         list.textContent = 'Błąd ładowania. Spróbuj odświeżyć stronę.';
+    }
+}
+
+async function showSnapshot() {
+    try {
+        const res = await fetch(SNAPSHOT_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const snapshot = await res.json();
+        if (isLive) return; // the sheet was faster
+        records = snapshot;
+        render();
+    } catch (e) {
+        // not critical - the live list is on its way
+        console.warn('Snapshot load failed', e);
     }
 }
 
@@ -97,7 +123,9 @@ function render() {
             const undoable = r.kupiono && canUndo(r.id);
             li.className = `item ${r.kupiono ? 'claimed' : ''} ${undoable ? 'mine' : ''}`;
             let button;
-            if (undoable) {
+            if (!isLive) {
+                button = `<button disabled>Sprawdzam…</button>`;
+            } else if (undoable) {
                 button = `<button class="undo" onclick="unclaimRecord(${r.id})">Cofnij</button>`;
             } else if (r.kupiono) {
                 button = `<button disabled>Wybrano</button>`;
